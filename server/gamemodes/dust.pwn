@@ -67,7 +67,7 @@ public OnPlayerConnect(playerid)
     new query[256];
 
     GetPlayerName(playerid, name, sizeof(name));
-    db_escape(gDatabase, escapedName, name, sizeof(escapedName));
+    SQL_Escape(name, escapedName, sizeof(escapedName));
 
     PlayerInfo[playerid][Logged] = false;
 
@@ -129,7 +129,7 @@ stock SaveAccount(playerid)
     new query[512];
 
     GetPlayerName(playerid, name, sizeof(name));
-    db_escape(gDatabase, escapedName, name, sizeof(escapedName));
+    SQL_Escape(name, escapedName, sizeof(escapedName));
 
     format(query, sizeof(query),
         "UPDATE accounts SET money=%d, level=%d, job=%d WHERE name='%s'",
@@ -172,7 +172,7 @@ public OnDialogResponse(playerid, dialogid, response,
 
         SHA256_PassHash(inputtext, name, hash, sizeof(hash));
 
-        db_escape(gDatabase, escapedName, name, sizeof(escapedName));
+        SQL_Escape(name, escapedName, sizeof(escapedName));
 
         format(query, sizeof(query),
             "INSERT INTO accounts (name,password,money,level,job) VALUES ('%s','%s',5000,1,0)",
@@ -309,4 +309,28 @@ public OnPlayerCommandText(playerid, cmdtext[])
     }
 
     return 0;
+}
+
+// Safe SQLite string escaping
+stock SQL_Escape(const source[], dest[], dest_size)
+{
+    new i, j;
+
+    while (source[i] != '\0' && j < dest_size - 1)
+    {
+        if (source[i] == 39)
+        {
+            if (j + 2 >= dest_size) break;
+            dest[j++] = 39;
+            dest[j++] = 39;
+        }
+        else
+        {
+            dest[j++] = source[i];
+        }
+        i++;
+    }
+
+    dest[j] = '\0';
+    return 1;
 }
