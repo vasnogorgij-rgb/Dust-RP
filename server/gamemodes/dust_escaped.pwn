@@ -249,7 +249,15 @@ public OnDialogResponse(playerid, dialogid, response,
     {
         PlayerInfo[playerid][Gender] = listitem + 1;
         PreviewIndex[playerid] = 0;
+
+        SetSpawnInfo(playerid, 0, GetPreviewSkin(playerid),
+            1481.0, -1771.0, 18.8, 90.0,
+            0, 0, 0, 0, 0, 0);
+        SpawnPlayer(playerid);
         SetPlayerSkin(playerid, GetPreviewSkin(playerid));
+        SetPlayerPos(playerid, 1481.0, -1771.0, 18.8);
+        SetPlayerFacingAngle(playerid, 90.0);
+        SetCameraBehindPlayer(playerid);
 
         ShowPlayerDialog(playerid, DIALOG_PREVIEW,
             DIALOG_STYLE_LIST,
