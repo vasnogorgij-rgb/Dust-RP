@@ -5,6 +5,7 @@
 #define DIALOG_JOBS 1002
 #define DIALOG_GENDER 1003
 #define DIALOG_SKIN 1004
+#define DIALOG_PREVIEW 1005
 
 #define COLOR_WHITE 0xFFFFFFFF
 #define COLOR_GREEN 0x33CC66FF
@@ -22,6 +23,7 @@ enum E_PLAYER
 };
 
 new PlayerInfo[MAX_PLAYERS][E_PLAYER];
+new PreviewIndex[MAX_PLAYERS];
 new AccountHash[MAX_PLAYERS][65];
 
 new DB:gDatabase;
@@ -154,11 +156,46 @@ stock SaveAccount(playerid)
     return 1;
 }
 
+stock GetPreviewSkin(playerid)
+{
+    if (PlayerInfo[playerid][Gender] == 1)
+    {
+        switch (PreviewIndex[playerid])
+        {
+            case 0: return 7;
+            case 1: return 23;
+            case 2: return 29;
+            case 3: return 60;
+        }
+    }
+    else
+    {
+        switch (PreviewIndex[playerid])
+        {
+            case 0: return 12;
+            case 1: return 31;
+            case 2: return 40;
+            case 3: return 55;
+        }
+    }
+    return 7;
+}
 public OnDialogResponse(playerid, dialogid, response,
     listitem, inputtext[])
 {
     if (!response)
     {
+        if (dialogid == DIALOG_PREVIEW)
+        {
+            PreviewIndex[playerid] = 0;
+            SetPlayerSkin(playerid, GetPreviewSkin(playerid));
+            ShowPlayerDialog(playerid, DIALOG_PREVIEW,
+                DIALOG_STYLE_LIST,
+                "DUST RP | \xCF;\xF0;\xE8;\xEC;\xE5;\xF0;\xEE;\xF7;\xED;\xE0;\xFF;",
+                "\xCF;\xF0;\xE5;\xE4;\xFB;\xE4;\xF3;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xD1;\xEB;\xE5;\xE4;\xF3;\xFE;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC; \xEF;\xE5;\xF0;\xF1;\xEE;\xED;\xE0;\xE6;",
+                "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xCE;\xF2;\xEC;\xE5;\xED;\xE0;");
+            return 1;
+        }
         Kick(playerid);
         return 1;
     }
@@ -211,23 +248,37 @@ public OnDialogResponse(playerid, dialogid, response,
     if (dialogid == DIALOG_GENDER)
     {
         PlayerInfo[playerid][Gender] = listitem + 1;
+        PreviewIndex[playerid] = 0;
+        SetPlayerSkin(playerid, GetPreviewSkin(playerid));
 
-        if (PlayerInfo[playerid][Gender] == 1)
+        ShowPlayerDialog(playerid, DIALOG_PREVIEW,
+            DIALOG_STYLE_LIST,
+            "DUST RP | \xCF;\xF0;\xE8;\xEC;\xE5;\xF0;\xEE;\xF7;\xED;\xE0;\xFF;",
+            "\xCF;\xF0;\xE5;\xE4;\xFB;\xE4;\xF3;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xD1;\xEB;\xE5;\xE4;\xF3;\xFE;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC; \xEF;\xE5;\xF0;\xF1;\xEE;\xED;\xE0;\xE6;",
+            "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xCE;\xF2;\xEC;\xE5;\xED;\xE0;");
+        return 1;
+    }
+
+    if (dialogid == DIALOG_PREVIEW)
+    {
+        if (listitem == 0)
+            PreviewIndex[playerid] = (PreviewIndex[playerid] + 3) % 4;
+        else if (listitem == 1)
+            PreviewIndex[playerid] = (PreviewIndex[playerid] + 1) % 4;
+        else if (listitem == 2)
         {
-            ShowPlayerDialog(playerid, DIALOG_SKIN,
-                DIALOG_STYLE_LIST,
-                "DUST RP | \xCC;\xF3;\xE6;\xF1;\xEA;\xE8;\xE5; \xF1;\xEA;\xE8;\xED;\xFB;",
-                "\xC3;\xEE;\xF0;\xEE;\xE4;\xF1;\xEA;\xEE;\xE9;\n\xD1;\xEF;\xEE;\xF0;\xF2;\xE8;\xE2;\xED;\xFB;\xE9;\n\xCA;\xEB;\xE0;\xF1;\xF1;\xE8;\xF7;\xE5;\xF1;\xEA;\xE8;\xE9;\n\xD1;\xF2;\xE8;\xEB;\xFC;\xED;\xFB;\xE9;",
-                "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xC2;\xFB;\xF5;\xEE;\xE4;");
+            PlayerInfo[playerid][Skin] = GetPreviewSkin(playerid);
+            SaveAccount(playerid);
+            SpawnPlayer(playerid);
+            return 1;
         }
-        else
-        {
-            ShowPlayerDialog(playerid, DIALOG_SKIN,
-                DIALOG_STYLE_LIST,
-                "DUST RP | \xC6;\xE5;\xED;\xF1;\xEA;\xE8;\xE5; \xF1;\xEA;\xE8;\xED;\xFB;",
-                "\xC3;\xEE;\xF0;\xEE;\xE4;\xF1;\xEA;\xEE;\xE9;\n\xCA;\xE0;\xF1;\xF2;\xF3;\xEC;\xED;\xFB;\xE9;\n\xCC;\xEE;\xEB;\xEE;\xE4;\xB8;\xE6;\xED;\xFB;\xE9;\n\xD1;\xF2;\xE8;\xEB;\xFC;\xED;\xFB;\xE9;",
-                "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xC2;\xFB;\xF5;\xEE;\xE4;");
-        }
+
+        SetPlayerSkin(playerid, GetPreviewSkin(playerid));
+        ShowPlayerDialog(playerid, DIALOG_PREVIEW,
+            DIALOG_STYLE_LIST,
+            "DUST RP | \xCF;\xF0;\xE8;\xEC;\xE5;\xF0;\xEE;\xF7;\xED;\xE0;\xFF;",
+            "\xCF;\xF0;\xE5;\xE4;\xFB;\xE4;\xF3;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xD1;\xEB;\xE5;\xE4;\xF3;\xFE;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC; \xEF;\xE5;\xF0;\xF1;\xEE;\xED;\xE0;\xE6;",
+            "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xCE;\xF2;\xEC;\xE5;\xED;\xE0;");
         return 1;
     }
 
@@ -312,6 +363,11 @@ public OnPlayerSpawn(playerid)
 
     SetPlayerPos(playerid, 1481.0, -1771.0, 18.8);
     SetPlayerFacingAngle(playerid, 90.0);
+    if (PlayerInfo[playerid][Skin] == 0)
+    {
+        PlayerInfo[playerid][Skin] = (PlayerInfo[playerid][Gender] == 2) ? 12 : 7;
+        SaveAccount(playerid);
+    }
     SetPlayerSkin(playerid, PlayerInfo[playerid][Skin]);
     SetCameraBehindPlayer(playerid);
 
