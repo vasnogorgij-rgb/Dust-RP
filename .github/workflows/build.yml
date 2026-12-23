@@ -25,6 +25,7 @@ jobs:
         uses: knryuu/pawn-compiler-action@v1
         env:
           CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+          CFLAGS: "-std=gnu17"
         with:
           input: server/gamemodes/dust_escaped.pwn
           output: server/gamemodes/dust.amx
