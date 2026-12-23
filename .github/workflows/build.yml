@@ -22,13 +22,11 @@ jobs:
           path: pawno/include
 
       - name: Compile Dust RP
-        id: compile
         uses: knryuu/pawn-compiler-action@v1
         with:
           input: server/gamemodes/dust.pwn
           output: server/gamemodes/dust.amx
           includes: pawno/include
-          source_url: https://github.com/openmultiplayer/compiler
 
       - name: Upload compiled AMX
         uses: actions/upload-artifact@v4
