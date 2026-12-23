@@ -10,15 +10,28 @@ on:
 jobs:
   compile:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Download project
+      - name: Download Dust RP
         uses: actions/checkout@v4
 
-      - name: Install PAWN compiler
-        run: |
-          git clone --depth 1 https://github.com/pawn-lang/compiler.git pawn
-          find pawn -type f -name pawncc -o -name pawncc.exe
+      - name: Download open.mp includes
+        uses: actions/checkout@v4
+        with:
+          repository: openmultiplayer/omp-stdlib
+          path: pawno/include
 
-      - name: Show source files
-        run: |
-          ls -la server/gamemodes
+      - name: Compile Dust RP
+        id: compile
+        uses: knryuu/pawn-compiler-action@v1
+        with:
+          input: server/gamemodes/dust.pwn
+          output: server/gamemodes/dust.amx
+          includes: pawno/include
+          source_url: https://github.com/openmultiplayer/compiler
+
+      - name: Upload compiled AMX
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dust-RP-AMX
+          path: server/gamemodes/dust.amx
