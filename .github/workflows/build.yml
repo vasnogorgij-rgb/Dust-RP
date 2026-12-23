@@ -10,10 +10,15 @@ on:
 jobs:
   compile:
     runs-on: ubuntu-latest
-
     steps:
       - name: Download Dust RP
         uses: actions/checkout@v4
+
+      - name: Download Pawn compiler
+        uses: actions/checkout@v4
+        with:
+          repository: pawn-lang/compiler
+          path: pawn-src
 
       - name: Download open.mp includes
         uses: actions/checkout@v4
@@ -21,16 +26,18 @@ jobs:
           repository: openmultiplayer/omp-stdlib
           path: pawno/include
 
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y gcc-multilib cmake make
+
+      - name: Fix old compiler and build
+        run: |
+          grep -rlZ 'constexpr' pawn-src/source/compiler | xargs -0 sed -i 's/\<constexpr\>/pawn_constexpr/g'
+          cmake -S pawn-src/source/compiler -B pawn-build -DCMAKE_C_FLAGS="-m32 -std=gnu17" -DCMAKE_BUILD_TYPE=Release
+          cmake --build pawn-build --parallel 2
+
       - name: Compile Dust RP
-        uses: knryuu/pawn-compiler-action@v1
-        env:
-          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
-          CFLAGS: "-std=gnu17"
-        with:
-          input: server/gamemodes/dust_escaped.pwn
-          output: server/gamemodes/dust.amx
-          includes: pawno/include
-          source_url: https://github.com/pawn-lang/compiler
+        run: |
+          ./pawn-build/pawncc server/gamemodes/dust_escaped.pwn -oserver/gamemodes/dust.amx -ipawno/include -d3
 
       - name: Upload compiled AMX
         uses: actions/upload-artifact@v4
