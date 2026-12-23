@@ -5,7 +5,6 @@
 #define DIALOG_JOBS 1002
 #define DIALOG_GENDER 1003
 #define DIALOG_SKIN 1004
-#define DIALOG_PREVIEW 1005
 
 #define COLOR_WHITE 0xFFFFFFFF
 #define COLOR_GREEN 0x33CC66FF
@@ -24,6 +23,8 @@ enum E_PLAYER
 
 new PlayerInfo[MAX_PLAYERS][E_PLAYER];
 new PreviewIndex[MAX_PLAYERS];
+new PlayerText:PreviewButtons[MAX_PLAYERS][3];
+new bool:PreviewButtonsCreated[MAX_PLAYERS];
 new AccountHash[MAX_PLAYERS][65];
 
 new DB:gDatabase;
@@ -180,113 +181,51 @@ stock GetPreviewSkin(playerid)
     }
     return 7;
 }
+
+stock StartSkinPreview(playerid)
+{
+    SetPlayerInterior(playerid, 15);
+    SetPlayerVirtualWorld(playerid, playerid + 1000);
+    SetPlayerPos(playerid, 207.738, -109.020, 1005.132);
+    SetPlayerFacingAngle(playerid, 180.0);
+    SetPlayerSkin(playerid, GetPreviewSkin(playerid));
+    TogglePlayerControllable(playerid, 0);
+    SetPlayerCameraPos(playerid, 207.738, -112.2, 1006.0);
+    SetPlayerCameraLookAt(playerid, 207.738, -109.020, 1005.75);
+
+    if (!PreviewButtonsCreated[playerid])
+    {
+        PreviewButtons[playerid][0] = CreatePlayerTextDraw(playerid, 110.0, 420.0, "\xCD;\xC0;\xC7;\xC0;\xC4;");
+        PreviewButtons[playerid][1] = CreatePlayerTextDraw(playerid, 320.0, 420.0, "\xC2;\xDB;\xC1;\xD0;\xC0;\xD2;\xDC;");
+        PreviewButtons[playerid][2] = CreatePlayerTextDraw(playerid, 530.0, 420.0, "\xC4;\xC0;\xCB;\xC5;\xC5;");
+
+        for (new i = 0; i < 3; i++)
+        {
+            PlayerTextDrawAlignment(playerid, PreviewButtons[playerid][i], 2);
+            PlayerTextDrawLetterSize(playerid, PreviewButtons[playerid][i], 0.25, 1.2);
+            PlayerTextDrawTextSize(playerid, PreviewButtons[playerid][i], 90.0, 30.0);
+            PlayerTextDrawUseBox(playerid, PreviewButtons[playerid][i], 1);
+            PlayerTextDrawBoxColor(playerid, PreviewButtons[playerid][i], 0x202020CC);
+            PlayerTextDrawColor(playerid, PreviewButtons[playerid][i], COLOR_WHITE);
+            PlayerTextDrawSetOutline(playerid, PreviewButtons[playerid][i], 1);
+            PlayerTextDrawSetSelectable(playerid, PreviewButtons[playerid][i], 1);
+        }
+        PreviewButtonsCreated[playerid] = true;
+    }
+
+    for (new i = 0; i < 3; i++)
+        PlayerTextDrawShow(playerid, PreviewButtons[playerid][i]);
+
+    SelectTextDraw(playerid, COLOR_GREEN);
+    return 1;
+}
+
 public OnDialogResponse(playerid, dialogid, response,
     listitem, inputtext[])
 {
     if (!response)
     {
-        if (dialogid == DIALOG_PREVIEW)
-        {
-            PreviewIndex[playerid] = 0;
-            SetPlayerSkin(playerid, GetPreviewSkin(playerid));
-            ShowPlayerDialog(playerid, DIALOG_PREVIEW,
-                DIALOG_STYLE_LIST,
-                "DUST RP | \xCF;\xF0;\xE8;\xEC;\xE5;\xF0;\xEE;\xF7;\xED;\xE0;\xFF;",
-                "\xCF;\xF0;\xE5;\xE4;\xFB;\xE4;\xF3;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xD1;\xEB;\xE5;\xE4;\xF3;\xFE;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC; \xEF;\xE5;\xF0;\xF1;\xEE;\xED;\xE0;\xE6;",
-                "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xCE;\xF2;\xEC;\xE5;\xED;\xE0;");
-            return 1;
-        }
         Kick(playerid);
-        return 1;
-    }
-
-    if (dialogid == DIALOG_REGISTER)
-    {
-        if (strlen(inputtext) < 4 || strlen(inputtext) > 31)
-        {
-            ShowPlayerDialog(playerid, DIALOG_REGISTER,
-                DIALOG_STYLE_PASSWORD,
-                "DUST RP | \xD0;\xE5;\xE3;\xE8;\xF1;\xF2;\xF0;\xE0;\xF6;\xE8;\xFF;",
-                "\xCF;\xE0;\xF0;\xEE;\xEB;\xFC; \xE4;\xEE;\xEB;\xE6;\xE5;\xED; \xF1;\xEE;\xE4;\xE5;\xF0;\xE6;\xE0;\xF2;\xFC; 4-31 \xF1;\xE8;\xEC;\xE2;\xEE;\xEB;.",
-                "\xCF;\xEE;\xE2;\xF2;\xEE;\xF0;\xE8;\xF2;\xFC;", "\xC2;\xFB;\xF5;\xEE;\xE4;");
-            return 1;
-        }
-
-        new name[MAX_PLAYER_NAME];
-        new escapedName[MAX_PLAYER_NAME * 2];
-        new hash[65];
-        new query[512];
-
-        GetPlayerName(playerid, name, sizeof(name));
-
-        SHA256_PassHash(inputtext, name, hash, sizeof(hash));
-
-        SQL_Escape(name, escapedName, sizeof(escapedName));
-
-        format(query, sizeof(query),
-            "INSERT INTO accounts (name,password,money,level,job) VALUES ('%s','%s',5000,1,0)",
-            escapedName, hash);
-
-        db_query(gDatabase, query);
-
-        PlayerInfo[playerid][Money] = 5000;
-        PlayerInfo[playerid][Level] = 1;
-        PlayerInfo[playerid][Job] = 0;
-        PlayerInfo[playerid][Logged] = true;
-
-        SendClientMessage(playerid, COLOR_GREEN,
-            "\xC4;\xEE;\xE1;\xF0;\xEE; \xEF;\xEE;\xE6;\xE0;\xEB;\xEE;\xE2;\xE0;\xF2;\xFC; \xE2; DUST RP!");
-
-        ShowPlayerDialog(playerid, DIALOG_GENDER,
-            DIALOG_STYLE_LIST,
-            "DUST RP | \xC2;\xFB;\xE1;\xEE;\xF0; \xEF;\xE5;\xF0;\xF1;\xEE;\xED;\xE0;",
-            "\xCC;\xF3;\xE6;\xF1;\xEA;\xEE;\xE9;\n\xC6;\xE5;\xED;\xF1;\xEA;\xE8;\xE9;",
-            "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xC2;\xFB;\xF5;\xEE;\xE4;");
-        return 1;
-    }
-
-    if (dialogid == DIALOG_GENDER)
-    {
-        PlayerInfo[playerid][Gender] = listitem + 1;
-        PreviewIndex[playerid] = 0;
-
-        SetSpawnInfo(playerid, 0, GetPreviewSkin(playerid),
-            1481.0, -1771.0, 18.8, 90.0,
-            0, 0, 0, 0, 0, 0);
-        SpawnPlayer(playerid);
-        SetPlayerSkin(playerid, GetPreviewSkin(playerid));
-        SetPlayerPos(playerid, 1481.0, -1771.0, 18.8);
-        SetPlayerFacingAngle(playerid, 90.0);
-        SetCameraBehindPlayer(playerid);
-
-        ShowPlayerDialog(playerid, DIALOG_PREVIEW,
-            DIALOG_STYLE_LIST,
-            "DUST RP | \xCF;\xF0;\xE8;\xEC;\xE5;\xF0;\xEE;\xF7;\xED;\xE0;\xFF;",
-            "\xCF;\xF0;\xE5;\xE4;\xFB;\xE4;\xF3;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xD1;\xEB;\xE5;\xE4;\xF3;\xFE;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC; \xEF;\xE5;\xF0;\xF1;\xEE;\xED;\xE0;\xE6;",
-            "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xCE;\xF2;\xEC;\xE5;\xED;\xE0;");
-        return 1;
-    }
-
-    if (dialogid == DIALOG_PREVIEW)
-    {
-        if (listitem == 0)
-            PreviewIndex[playerid] = (PreviewIndex[playerid] + 3) % 4;
-        else if (listitem == 1)
-            PreviewIndex[playerid] = (PreviewIndex[playerid] + 1) % 4;
-        else if (listitem == 2)
-        {
-            PlayerInfo[playerid][Skin] = GetPreviewSkin(playerid);
-            SaveAccount(playerid);
-            SpawnPlayer(playerid);
-            return 1;
-        }
-
-        SetPlayerSkin(playerid, GetPreviewSkin(playerid));
-        ShowPlayerDialog(playerid, DIALOG_PREVIEW,
-            DIALOG_STYLE_LIST,
-            "DUST RP | \xCF;\xF0;\xE8;\xEC;\xE5;\xF0;\xEE;\xF7;\xED;\xE0;\xFF;",
-            "\xCF;\xF0;\xE5;\xE4;\xFB;\xE4;\xF3;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xD1;\xEB;\xE5;\xE4;\xF3;\xFE;\xF9;\xE0;\xFF; \xEC;\xEE;\xE4;\xE5;\xEB;\xFC;\n\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC; \xEF;\xE5;\xF0;\xF1;\xEE;\xED;\xE0;\xE6;",
-            "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xCE;\xF2;\xEC;\xE5;\xED;\xE0;");
         return 1;
     }
 
@@ -369,6 +308,10 @@ public OnPlayerSpawn(playerid)
 {
     if (!PlayerInfo[playerid][Logged]) return 1;
 
+    SetPlayerInterior(playerid, 0);
+    SetPlayerVirtualWorld(playerid, 0);
+    TogglePlayerControllable(playerid, 1);
+
     SetPlayerPos(playerid, 1481.0, -1771.0, 18.8);
     SetPlayerFacingAngle(playerid, 90.0);
     if (PlayerInfo[playerid][Skin] == 0)
@@ -383,6 +326,41 @@ public OnPlayerSpawn(playerid)
     GivePlayerMoney(playerid, PlayerInfo[playerid][Money]);
 
     return 1;
+}
+
+
+public OnPlayerClickPlayerTextDraw(playerid, PlayerText:playertextid)
+{
+    if (!PreviewButtonsCreated[playerid]) return 0;
+
+    if (playertextid == PreviewButtons[playerid][0])
+    {
+        PreviewIndex[playerid] = (PreviewIndex[playerid] + 3) % 4;
+        SetPlayerSkin(playerid, GetPreviewSkin(playerid));
+        return 1;
+    }
+
+    if (playertextid == PreviewButtons[playerid][2])
+    {
+        PreviewIndex[playerid] = (PreviewIndex[playerid] + 1) % 4;
+        SetPlayerSkin(playerid, GetPreviewSkin(playerid));
+        return 1;
+    }
+
+    if (playertextid == PreviewButtons[playerid][1])
+    {
+        PlayerInfo[playerid][Skin] = GetPreviewSkin(playerid);
+        SaveAccount(playerid);
+        CancelSelectTextDraw(playerid);
+
+        for (new i = 0; i < 3; i++)
+            PlayerTextDrawHide(playerid, PreviewButtons[playerid][i]);
+
+        TogglePlayerControllable(playerid, 1);
+        SpawnPlayer(playerid);
+        return 1;
+    }
+    return 0;
 }
 
 public OnPlayerCommandText(playerid, cmdtext[])
