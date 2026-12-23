@@ -27,7 +27,7 @@ jobs:
           input: server/gamemodes/dust_escaped.pwn
           output: server/gamemodes/dust.amx
           includes: pawno/include
-         source_url: https://github.com/pawn-lang/compiler
+          source_url: https://github.com/pawn-lang/compiler
 
       - name: Upload compiled AMX
         uses: actions/upload-artifact@v4
