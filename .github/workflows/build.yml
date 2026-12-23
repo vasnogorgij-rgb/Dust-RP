@@ -24,7 +24,7 @@ jobs:
       - name: Compile Dust RP
         uses: knryuu/pawn-compiler-action@v1
         with:
-          input: server/gamemodes/dust_cp1251.pwn
+          input: server/gamemodes/dust_utf8_test.pwn
           output: server/gamemodes/dust.amx
           includes: pawno/include
 
