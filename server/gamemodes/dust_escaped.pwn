@@ -3,6 +3,8 @@
 #define DIALOG_REGISTER 1000
 #define DIALOG_LOGIN 1001
 #define DIALOG_JOBS 1002
+#define DIALOG_GENDER 1003
+#define DIALOG_SKIN 1004
 
 #define COLOR_WHITE 0xFFFFFFFF
 #define COLOR_GREEN 0x33CC66FF
@@ -14,7 +16,9 @@ enum E_PLAYER
     bool:Logged,
     Money,
     Level,
-    Job
+    Job,
+    Gender,
+    Skin
 };
 
 new PlayerInfo[MAX_PLAYERS][E_PLAYER];
@@ -46,7 +50,7 @@ public OnGameModeInit()
     new query[512];
 
     format(query, sizeof(query),
-        "CREATE TABLE IF NOT EXISTS accounts (name TEXT PRIMARY KEY, password TEXT NOT NULL, money INTEGER DEFAULT 5000, level INTEGER DEFAULT 1, job INTEGER DEFAULT 0)");
+        "CREATE TABLE IF NOT EXISTS accounts (name TEXT PRIMARY KEY, password TEXT NOT NULL, money INTEGER DEFAULT 5000, level INTEGER DEFAULT 1, job INTEGER DEFAULT 0, gender INTEGER DEFAULT 0, skin INTEGER DEFAULT 0)");
 
     db_query(gDatabase, query);
 
@@ -91,6 +95,12 @@ public OnPlayerConnect(playerid)
         PlayerInfo[playerid][Job] =
             db_get_field_assoc_int(result, "job");
 
+        PlayerInfo[playerid][Gender] =
+            db_get_field_assoc_int(result, "gender");
+
+        PlayerInfo[playerid][Skin] =
+            db_get_field_assoc_int(result, "skin");
+
         db_free_result(result);
 
         ShowPlayerDialog(playerid, DIALOG_LOGIN,
@@ -132,10 +142,12 @@ stock SaveAccount(playerid)
     SQL_Escape(name, escapedName, sizeof(escapedName));
 
     format(query, sizeof(query),
-        "UPDATE accounts SET money=%d, level=%d, job=%d WHERE name='%s'",
+        "UPDATE accounts SET money=%d, level=%d, job=%d, gender=%d, skin=%d WHERE name='%s'",
         PlayerInfo[playerid][Money],
         PlayerInfo[playerid][Level],
         PlayerInfo[playerid][Job],
+        PlayerInfo[playerid][Gender],
+        PlayerInfo[playerid][Skin],
         escapedName);
 
     db_query(gDatabase, query);
@@ -188,6 +200,61 @@ public OnDialogResponse(playerid, dialogid, response,
         SendClientMessage(playerid, COLOR_GREEN,
             "\xC4;\xEE;\xE1;\xF0;\xEE; \xEF;\xEE;\xE6;\xE0;\xEB;\xEE;\xE2;\xE0;\xF2;\xFC; \xE2; DUST RP!");
 
+        ShowPlayerDialog(playerid, DIALOG_GENDER,
+            DIALOG_STYLE_LIST,
+            "DUST RP | \xC2;\xFB;\xE1;\xEE;\xF0; \xEF;\xE5;\xF0;\xF1;\xEE;\xED;\xE0;",
+            "\xCC;\xF3;\xE6;\xF1;\xEA;\xEE;\xE9;\n\xC6;\xE5;\xED;\xF1;\xEA;\xE8;\xE9;",
+            "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xC2;\xFB;\xF5;\xEE;\xE4;");
+        return 1;
+    }
+
+    if (dialogid == DIALOG_GENDER)
+    {
+        PlayerInfo[playerid][Gender] = listitem + 1;
+
+        if (PlayerInfo[playerid][Gender] == 1)
+        {
+            ShowPlayerDialog(playerid, DIALOG_SKIN,
+                DIALOG_STYLE_LIST,
+                "DUST RP | \xCC;\xF3;\xE6;\xF1;\xEA;\xE8;\xE5; \xF1;\xEA;\xE8;\xED;\xFB;",
+                "\xC3;\xEE;\xF0;\xEE;\xE4;\xF1;\xEA;\xEE;\xE9;\n\xD1;\xEF;\xEE;\xF0;\xF2;\xE8;\xE2;\xED;\xFB;\xE9;\n\xCA;\xEB;\xE0;\xF1;\xF1;\xE8;\xF7;\xE5;\xF1;\xEA;\xE8;\xE9;\n\xD1;\xF2;\xE8;\xEB;\xFC;\xED;\xFB;\xE9;",
+                "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xC2;\xFB;\xF5;\xEE;\xE4;");
+        }
+        else
+        {
+            ShowPlayerDialog(playerid, DIALOG_SKIN,
+                DIALOG_STYLE_LIST,
+                "DUST RP | \xC6;\xE5;\xED;\xF1;\xEA;\xE8;\xE5; \xF1;\xEA;\xE8;\xED;\xFB;",
+                "\xC3;\xEE;\xF0;\xEE;\xE4;\xF1;\xEA;\xEE;\xE9;\n\xCA;\xE0;\xF1;\xF2;\xF3;\xEC;\xED;\xFB;\xE9;\n\xCC;\xEE;\xEB;\xEE;\xE4;\xB8;\xE6;\xED;\xFB;\xE9;\n\xD1;\xF2;\xE8;\xEB;\xFC;\xED;\xFB;\xE9;",
+                "\xC2;\xFB;\xE1;\xF0;\xE0;\xF2;\xFC;", "\xC2;\xFB;\xF5;\xEE;\xE4;");
+        }
+        return 1;
+    }
+
+    if (dialogid == DIALOG_SKIN)
+    {
+        if (PlayerInfo[playerid][Gender] == 1)
+        {
+            switch (listitem)
+            {
+                case 0: PlayerInfo[playerid][Skin] = 7;
+                case 1: PlayerInfo[playerid][Skin] = 23;
+                case 2: PlayerInfo[playerid][Skin] = 29;
+                case 3: PlayerInfo[playerid][Skin] = 60;
+            }
+        }
+        else
+        {
+            switch (listitem)
+            {
+                case 0: PlayerInfo[playerid][Skin] = 12;
+                case 1: PlayerInfo[playerid][Skin] = 31;
+                case 2: PlayerInfo[playerid][Skin] = 40;
+                case 3: PlayerInfo[playerid][Skin] = 55;
+            }
+        }
+
+        SaveAccount(playerid);
         SpawnPlayer(playerid);
         return 1;
     }
@@ -245,6 +312,7 @@ public OnPlayerSpawn(playerid)
 
     SetPlayerPos(playerid, 1481.0, -1771.0, 18.8);
     SetPlayerFacingAngle(playerid, 90.0);
+    SetPlayerSkin(playerid, PlayerInfo[playerid][Skin]);
     SetCameraBehindPlayer(playerid);
 
     ResetPlayerMoney(playerid);
