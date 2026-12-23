@@ -1,0 +1,24 @@
+name: Dust RP Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'server/gamemodes/**'
+      - '.github/workflows/build.yml'
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Install PAWN compiler
+        run: |
+          git clone --depth 1 https://github.com/pawn-lang/compiler.git pawn
+          find pawn -type f -name pawncc -o -name pawncc.exe
+
+      - name: Show source files
+        run: |
+          ls -la server/gamemodes
